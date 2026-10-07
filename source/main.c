@@ -104,6 +104,9 @@ int main(int argc, char *argv[]) {
    * before any APK is renamed. */
   port_before_update();
   dcr_setup_update_from_nro();
+  /* In a collection's icon: off the icon again, so the next start is the
+   * collection's menu (rt_boot.c). */
+  rt_boot_collection_release();
 
   /* The player's APKs, whatever they are called: by what is in them. */
   find_apks(root);
@@ -134,6 +137,7 @@ int main(int argc, char *argv[]) {
   if (port_load(apk) != 0) {
     debugPrintf("[boot] exit before the game started\n");
     log_flush_ring();
+    rt_boot_collection_return();
     return 0;
   }
 
@@ -152,5 +156,6 @@ int main(int argc, char *argv[]) {
   port_run();
   debugPrintf("[boot] exiting\n");
   log_flush_ring();
+  rt_boot_collection_return(); /* a collection's game: back to its menu */
   return 0;
 }

@@ -242,6 +242,38 @@ static void write_title_file(u64 tid) {
   debugPrintf("[boot] %s %s (%d icon%s)\n", ok ? "wrote" : "could not write", path, count, count > 1 ? "s" : "");
 }
 
+/* --------------------------------------------------------- a collection
+ * A launcher may carry several games' programs behind one icon, with a menu
+ * that chooses the game (abcollection.nro), and mark itself with a romfs file
+ * named RT_COLLECTION_MARK. Its menu installs the chosen game's program on
+ * its icon and restarts into it. The game then takes itself off the icon once
+ * it has started (after its self-update, which may install it again), so
+ * that the icon's next start is the menu -- after a quit, a crash or a close
+ * from HOME alike -- and when it ends by itself, it restarts the icon into
+ * the menu. Any other launcher: nothing changes. */
+static u64 g_collection_tid;
+
+int rt_boot_in_collection(void) { return g_collection_tid != 0; }
+
+void rt_boot_collection_release(void) {
+  if (!g_collection_tid)
+    return;
+  char ovr[96];
+  snprintf(ovr, sizeof ovr, "sdmc:/atmosphere/contents/%016llX/exefs.nsp", (unsigned long long)g_collection_tid);
+  int ok = unlink(ovr) == 0;
+  debugPrintf("[boot] collection: %s %s: the icon starts the collection's menu next time\n",
+              ok ? "removed" : "could not remove", ovr);
+}
+
+void rt_boot_collection_return(void) {
+  if (!g_collection_tid)
+    return;
+  debugPrintf("[boot] collection: back to the menu\n");
+  log_flush_ring();
+  Result rc = appletRestartProgram(NULL, 0);
+  debugPrintf("[boot] collection: restarting the icon did not work (0x%x)\n", (unsigned)rc);
+}
+
 void rt_boot_check_title(void) {
   u64 tid = 0;
   if (R_FAILED(svcGetInfo(&tid, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0)) || !exefs_is_forwarder_tid(tid))
@@ -260,10 +292,14 @@ void rt_boot_check_title(void) {
   long off;
   size_t size;
   int ours = nro_romfs_file(f, PORT_NSP_NAME, &off, &size) == 0;
+  int collection = ours && nro_romfs_file(f, RT_COLLECTION_MARK, &off, &size) == 0;
   fclose(f);
   if (ours) {
-    debugPrintf("[boot] this icon (%016llX) starts %s: this game's\n", (unsigned long long)tid, nro);
+    debugPrintf("[boot] this icon (%016llX) starts %s: this game's%s\n", (unsigned long long)tid, nro,
+                collection ? " (a collection: its menu chose this game)" : "");
     write_title_file(tid);
+    if (collection)
+      g_collection_tid = tid;
     return;
   }
 

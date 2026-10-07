@@ -31,6 +31,14 @@ int rt_boot_find_apks(void);
  * icon and restarts it. Returns when the icon is this game's, or cannot be
  * told. */
 void rt_boot_check_title(void);
+/* A collection's icon (the icon's NRO carries this game's program and a
+ * romfs file RT_COLLECTION_MARK, found by rt_boot_check_title): 1. Release:
+ * this game's override taken off the icon, so its next start is the
+ * collection's menu (after the self-update). Return: restart the icon into
+ * that menu (when the game ends). Both do nothing outside a collection. */
+int rt_boot_in_collection(void);
+void rt_boot_collection_release(void);
+void rt_boot_collection_return(void);
 /* The NRO this forwarder icon starts (its romfs /nextNroPath), as an SD path
  * without "sdmc:", e.g. "/switch/x/x.nro". 0, or -1 when the running title
  * is not a forwarder or names none. */

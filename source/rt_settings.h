@@ -70,6 +70,12 @@
 /* OpenSL ES: 0 = slCreateEngine refuses (android_ndk.c), so the game falls
  * back to its Java/AudioTrack path; 1 = opensles.c implements it on audout
  * (a8r). */
+/* The romfs file that makes a launcher NRO a collection of games
+ * (rt_boot.c): its menu chooses the game, and the icon returns to it. */
+#ifndef RT_COLLECTION_MARK
+#define RT_COLLECTION_MARK "rt_collection"
+#endif
+
 #ifndef RT_OPENSLES
 #define RT_OPENSLES 0
 #endif
