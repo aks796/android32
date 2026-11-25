@@ -31,6 +31,12 @@
 #   PORT_NPDM_MAIN_STACK   0x800000 (flappy 0x400000)
 #   PORT_NPDM_ADDRSPACE    0 (a8r 2)
 #   PORT_NPDM_NAME         $(TARGET)
+#   PORT_BIG_HEAP          1 = a heap of up to 2688 MiB with package3-builder's
+#                          kernel (the NPDM name gets the "big32" prefix the
+#                          kernel looks for); on any other kernel the port gets
+#                          the usual 1 GiB, as nx_init.c sizes the heap from the
+#                          heap region. Off by default; for ports whose textures
+#                          or two game copies need more than 1 GiB.
 #   PORT_NPDM_JSON         a whole NPDM json of the port's own, instead of the
 #                          one made from runtime/npdm.json.in
 #   RT_EXCLUDE             runtime files not to build (opensles.c, or opensles)
@@ -78,21 +84,37 @@ ARCH := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mfloat-abi=softfp \
 # Renderer: 1 = mesa/nouveau from portlibs32/ (mesa32's lib/ and include/, from
 # its ./build.sh or its release tarball), 0 = the null renderer. Default: mesa
 # when its libraries are present.
+# PORT_GL = dkgl instead: dkgl, OpenGL ES 3.x + EGL on deko3d (gl_dkgl.c),
+# from DKGL32 (default ./dkgl32: ../libraries/dkgl32's prefix/, a symlink is
+# fine; its ./build.sh makes libdkgl.a, libuamcore.a and libdeko3d.a).
 PORTLIBS ?= $(CURDIR)/portlibs32
+DKGL32 ?= $(CURDIR)/dkgl32
+ifeq ($(PORT_GL),dkgl)
+DCR_GL_MESA := 0
+DCR_GL_DKGL := 1
+ifeq ($(wildcard $(DKGL32)/lib/libdkgl.a),)
+$(error "PORT_GL = dkgl, but $(DKGL32)/lib/libdkgl.a is missing: run ../libraries/dkgl32/build.sh and link its prefix/ as ./dkgl32")
+endif
+else
+DCR_GL_DKGL := 0
+endif
 ifeq ($(origin DCR_GL_MESA),undefined)
 DCR_GL_MESA := $(if $(wildcard $(PORTLIBS)/lib/libEGL.a),1,0)
 endif
 # Which Mesa portlibs32 holds: 26 (Mesa 26.2, with its own Horizon backend,
 # libnouveau_horizon.a) or 20 (Mesa 20.1 with libdrm_nouveau). Both work; the
 # link line and gl_mesa.c follow it (RT_MESA).
+# dkgl's headers (its deko3d.h, Khronos headers) before portlibs32's
+GL_INC := $(if $(filter 1,$(DCR_GL_DKGL)),-I$(DKGL32)/include)
 ifeq ($(origin PORT_MESA),undefined)
 PORT_MESA := $(if $(wildcard $(PORTLIBS)/lib/libnouveau_horizon.a),26,20)
 endif
 
 CFLAGS := -g -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
           -ffunction-sections -fdata-sections $(ARCH) -D__SWITCH__ \
-          -I$(NX)/include -I$(SOURCES) -I$(RT_SRC) -I$(BUILD) -I$(PORTLIBS)/include \
-          -DDCR_GL_MESA=$(DCR_GL_MESA) -DRT_MESA=$(PORT_MESA) -DPORT_PAYLOAD_NAME=\"$(TARGET)\" \
+          -I$(NX)/include -I$(SOURCES) -I$(RT_SRC) -I$(BUILD) $(GL_INC) -I$(PORTLIBS)/include \
+          -DDCR_GL_MESA=$(DCR_GL_MESA) -DDCR_GL_DKGL=$(DCR_GL_DKGL) -DRT_MESA=$(PORT_MESA) \
+          -DPORT_PAYLOAD_NAME=\"$(TARGET)\" \
           -Werror=implicit-function-declaration -Werror=implicit-int \
           -Werror=int-conversion -Werror=incompatible-pointer-types \
           -Werror=return-type $(PORT_CFLAGS)
@@ -120,6 +142,10 @@ else
 GL_LIBS := -L$(PORTLIBS)/lib -lEGL -lGLESv2 -lglapi -ldrm_nouveau -lstdc++
 endif
 endif
+ifeq ($(DCR_GL_DKGL),1)
+# dkgl is C; uam (its shader compiler) is C++: libstdc++ after it.
+GL_LIBS := -L$(DKGL32)/lib -ldkgl -luamcore -ldeko3d -lstdc++
+endif
 LDFLAGS += $(PORT_LDFLAGS)
 LIBS    := $(PORT_LIBS) $(GL_LIBS) -L$(NX)/lib -lminiz -lnx -lm
 
@@ -143,13 +169,13 @@ rt-files:
 	@echo "runtime files:    $(RT_FILES)"
 	@echo "replaced by port: $(RT_REPLACED)"
 	@echo "excluded:         $(RT_EXCLUDE)"
-	@echo "renderer:         DCR_GL_MESA=$(DCR_GL_MESA)"
+	@echo "renderer:         DCR_GL_MESA=$(DCR_GL_MESA) DCR_GL_DKGL=$(DCR_GL_DKGL)"
 
 $(BUILD) $(BUILD)/rt:
 	@mkdir -p $@
 
 # Switching renderers changes the compile flags: rebuild everything.
-RENDERER_STAMP := $(BUILD)/.renderer-$(DCR_GL_MESA)-mesa$(PORT_MESA)$(PORT_STAMP)
+RENDERER_STAMP := $(BUILD)/.renderer-$(DCR_GL_MESA)-mesa$(PORT_MESA)-dkgl$(DCR_GL_DKGL)$(PORT_STAMP)
 $(RENDERER_STAMP): | $(BUILD)
 	@rm -f $(BUILD)/.renderer-*
 	@touch $@
@@ -203,6 +229,12 @@ PORT_NPDM_VERSION    ?= 0.0.3
 PORT_NPDM_MAIN_STACK ?= 0x800000
 PORT_NPDM_ADDRSPACE  ?= 0
 PORT_NPDM_NAME       ?= $(TARGET)
+PORT_BIG_HEAP        ?= 0
+ifeq ($(strip $(PORT_BIG_HEAP)),1)
+# The kernel's big 32-bit heap layout is for names starting "big32"; the NPDM
+# name field holds 16 bytes.
+override PORT_NPDM_NAME := $(shell printf '%s' 'big32$(PORT_NPDM_NAME)' | cut -c1-16)
+endif
 ifneq ($(strip $(PORT_NPDM_JSON)),)
 NPDM_JSON := $(PORT_NPDM_JSON)
 else
