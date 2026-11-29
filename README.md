@@ -89,10 +89,10 @@ A port builds it, with:
 * Docker and the AArch32 toolchain image `ghcr.io/vita2hos/devcontainer/vita2hos`
 * [libnx32](https://github.com/aks796/libnx32) 4.12.0 or newer, next to the port
   or where `DCR_LIBNX32` points
-* Mesa in the port's `portlibs32/` (its `lib/` and `include/`), either
-  [mesa32](https://github.com/aks796/mesa32) (Mesa 20.1) or
-  [mesa-switch32](https://github.com/aks796/mesa-switch32) (Mesa 26.2). The
-  build sees which one is there and links it (`PORT_MESA` in `runtime.mk`).
+* Mesa in the port's `portlibs32/` (its `lib/` and `include/`):
+  [mesa32](https://github.com/aks796/mesa32) (Mesa 20.1), or a Mesa 26.2 build
+  for 32-bit homebrew (mesa-switch32, not public). The build sees which one is
+  there and links it (`PORT_MESA` in `runtime.mk`).
   Mesa 26.2 needs the cache syscalls 0x5D-0x5F in the NPDM, and
   `npdm.json.in` allows them.
 * `devkitpro/devkita64` for the launcher
