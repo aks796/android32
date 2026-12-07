@@ -27,6 +27,7 @@ Ports using it:
 | [abstarwars2_nx](https://github.com/markaurel13/abstarwars2_nx) | Angry Birds Star Wars II |
 | [tasm2_nx](https://github.com/boraeskicioglu/tasm2_nx) | The Amazing Spider-Man 2 |
 | [spacehulk-nx](https://github.com/liartes/spacehulk-nx) | Space Hulk |
+| [masseffect-nx](https://github.com/The1Day/masseffect_nx) | Mass Effect: Infiltrator |
 
 ---
 
