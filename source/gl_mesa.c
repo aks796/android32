@@ -37,6 +37,7 @@
 
 #include "dcr_boost.h"
 #include "gl_layer.h"
+#include "rt_saltynx.h"
 #include "util.h"
 
 /* 1: a frame ends at eglSwapBuffers (dcr_boost_frame_end, then _begin). 0:
@@ -422,6 +423,7 @@ EGLBoolean b_eglSwapBuffers(EGLDisplay d, EGLSurface s) {
   g_frames++;
   if (g_frames == 1 || !r)
     debugPrintf("[egl] eglSwapBuffers #%lu -> %d\n", (unsigned long)g_frames, r);
+  rt_saltynx_present(); /* Status Monitor's FPS / RES (rt_saltynx.c) */
   port_gl_after_swap(g_frames);
 #if RT_GL_SWAP_ENDS_FRAME
   dcr_boost_frame_end(g_frames);

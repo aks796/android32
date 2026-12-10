@@ -24,6 +24,7 @@
 #include "rt_applet.h"
 #include "rt_audout.h"
 #include "rt_boot.h"
+#include "rt_saltynx.h"
 #include "rt_cfg.h"
 #include "rt_settings.h"
 #include "selfproc.h"
@@ -98,6 +99,9 @@ int main(int argc, char *argv[]) {
   /* HOME / sleep: suspended with notification from here on, before anything
    * that can take long (rt_applet.c). */
   rt_applet_start();
+  /* Status Monitor's FPS / RES: SaltyNX's shared page, found or made
+   * (rt_saltynx.c; nothing without SaltyNX). */
+  rt_saltynx_init();
 
   /* A newer build of this program in the launcher NRO: install it and
    * restart into it before anything else happens (dcr_setup.c) -- and so
