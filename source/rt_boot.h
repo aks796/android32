@@ -9,6 +9,13 @@
 #include "rt_migrate.h"
 
 /* ---------------------------------------------------------------- helpers */
+/* 1 when this program is a 32-bit NRO started by a homebrew loader (hbl32:
+ * sphaira's 32-bit launch or an hbl32 forwarder icon), 0 when it is the
+ * ExeFS a launcher installed on a forwarder icon. As an NRO there is no
+ * icon of its own to check, no launcher to update from, no collection: the
+ * loader owns the title, and the program ends by returning to it. */
+int rt_is_nro(void);
+
 /* The first lines of debug.log: PORT_BANNER, the text relocations, the heap,
  * the services (and port_report_boot()). */
 void dcr_report_boot(void);

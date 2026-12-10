@@ -265,7 +265,35 @@ $(TARGET).build: $(TARGET).nsp
 	@sed -n 's/.*DCR_BUILD \([0-9]*\)ULL.*/\1/p' $(BUILD)/dcr_build.h > $@
 	@echo build number `cat $@`
 
+#---------------------------------------------------------------------------------
+# make nro: the same program as a 32-bit NRO. hbl32 starts it: sphaira's
+# 32-bit launch, or a forwarder sphaira makes for it (hbl32 is its ExeFS). No
+# launcher and no override: the NRO is the game (rt_is_nro()). Its name,
+# author, version and icon are the launcher's (launcher/Makefile,
+# launcher/icon.jpg) unless the port sets PORT_NRO_TITLE, PORT_NRO_AUTHOR,
+# PORT_NRO_VERSION or PORT_NRO_ICON; PORT_NRO_ROMFS, a folder, becomes its
+# romfs.
+#---------------------------------------------------------------------------------
+RT_LAUNCHER_MK := $(wildcard launcher/Makefile)
+rt_launcher_var = $(strip $(if $(RT_LAUNCHER_MK),$(shell sed -n 's/^$(1)[[:space:]]*:*=[[:space:]]*//p' $(RT_LAUNCHER_MK) | head -n 1)))
+PORT_NRO_TITLE   ?= $(or $(call rt_launcher_var,APP_TITLE),$(TARGET))
+PORT_NRO_AUTHOR  ?= $(or $(call rt_launcher_var,APP_AUTHOR),$(TARGET))
+PORT_NRO_VERSION ?= $(or $(call rt_launcher_var,APP_VERSION),1.0.0)
+PORT_NRO_ICON    ?= $(firstword $(wildcard launcher/icon.jpg) $(NX)/default_icon.jpg)
+
+.PHONY: nro
+nro: $(TARGET).nro
+
+$(BUILD)/$(TARGET).nacp: FORCE | $(BUILD)
+	@nacptool --create "$(PORT_NRO_TITLE)" "$(PORT_NRO_AUTHOR)" "$(PORT_NRO_VERSION)" $@.tmp >/dev/null
+	@cmp -s $@.tmp $@ && rm -f $@.tmp || mv $@.tmp $@
+
+$(TARGET).nro: $(TARGET).elf $(BUILD)/$(TARGET).nacp $(PORT_NRO_ICON)
+	@elf2nro $< $@ --icon=$(PORT_NRO_ICON) --nacp=$(BUILD)/$(TARGET).nacp \
+	    $(if $(PORT_NRO_ROMFS),--romfsdir=$(abspath $(PORT_NRO_ROMFS))) >/dev/null
+	@echo built ... $@ "($(PORT_NRO_TITLE) $(PORT_NRO_VERSION), build" `sed -n 's/.*DCR_BUILD \([0-9]*\)ULL.*/\1/p' $(BUILD)/dcr_build.h`")"
+
 clean:
-	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).nsp $(TARGET).build $(PORT_CLEAN)
+	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).nsp $(TARGET).build $(TARGET).nro $(PORT_CLEAN)
 
 -include $(DEPS)

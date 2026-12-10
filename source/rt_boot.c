@@ -61,6 +61,8 @@ __attribute__((weak)) const RtApkRole *port_apk_roles(int *count) {
   return k_port_roles;
 }
 
+int rt_is_nro(void) { return !envIsNso(); }
+
 /* ------------------------------------------------------------- the report */
 void dcr_report_boot(void) {
   const u64 MB = 1024 * 1024;
@@ -68,11 +70,15 @@ void dcr_report_boot(void) {
   static const char *const paths[] = {"none needed", "patched through a writable alias (hardware)",
                                       "direct writes (emulator: pseudo-handle refused)"};
   debugPrintf("[boot] text relocations: %s\n", __dcr_reloc_path < 3 ? paths[__dcr_reloc_path] : "?");
+  if (rt_is_nro()) {
+    const char *argv = envHasArgv() ? (const char *)envGetArgv() : NULL;
+    debugPrintf("[boot] started as an NRO by a homebrew loader: %.200s\n", argv && argv[0] ? argv : "(no argv)");
+  }
   port_report_boot();
-  debugPrintf("[heap] total %u MB, used %u MB at start, heap region %u MB, heap %u MB @ %p\n",
+  debugPrintf("[heap] total %u MB, used %u MB at start, heap region %u MB, heap %u MB @ %p%s\n",
               (unsigned)(g_nxinit.total / MB), (unsigned)(g_nxinit.used / MB),
               (unsigned)(g_nxinit.heap_region / MB), (unsigned)(g_nxinit.heap / MB),
-              (void *)g_nxinit.heap_base);
+              (void *)g_nxinit.heap_base, g_nxinit.heap_from_loader ? " (the loader's)" : "");
   debugPrintf("[svc] sm=%x applet=%x hid=%x time=%x fs=%x sdmc=%x\n", g_nxinit.rc_sm, g_nxinit.rc_applet,
               g_nxinit.rc_hid, g_nxinit.rc_time, g_nxinit.rc_fs, g_nxinit.rc_sdmc);
   if (R_FAILED(g_nxinit.rc_time))
@@ -275,6 +281,8 @@ void rt_boot_collection_return(void) {
 }
 
 void rt_boot_check_title(void) {
+  if (rt_is_nro())
+    return; /* the loader's title: nothing of ours is installed on it */
   u64 tid = 0;
   if (R_FAILED(svcGetInfo(&tid, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0)) || !exefs_is_forwarder_tid(tid))
     return;

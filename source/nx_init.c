@@ -7,7 +7,8 @@
  * before main(). We clamp to the heap region and hold back RT_GFX_RESERVE_MB
  * for the graphics driver's own pool allocations. (The libnx32 fork's
  * __libnx_initheap clamps too, but holds back only 2 MiB and records nothing
- * for main(): this override stays.)
+ * for main(): this override stays.) Started as an NRO (hbl32), the heap is
+ * the loader's (OverrideHeap), used as it is given.
  *
  * SERVICES. libnx's default __appInit aborts on any failure. Under emulators the
  * time service's shared memory can fail to map for 32-bit processes (Ryujinx
@@ -39,6 +40,24 @@ void __libnx_initheap(void) {
   svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0);
   svcGetInfo(&used, InfoType_UsedMemorySize, CUR_PROCESS_HANDLE, 0);
   svcGetInfo(&heap_region, InfoType_HeapRegionSize, CUR_PROCESS_HANDLE, 0);
+  g_nxinit.total = total;
+  g_nxinit.used = used;
+  g_nxinit.heap_region = heap_region;
+
+  extern char *fake_heap_start;
+  extern char *fake_heap_end;
+
+  /* An NRO (hbl32): the loader has set the heap and holds the start of it
+   * (the NRO's own image is mapped from there); what follows is ours.
+   * Setting the heap size again would fail or take the loader's pages. */
+  if (envHasHeapOverride()) {
+    fake_heap_start = (char *)envGetHeapOverrideAddr();
+    fake_heap_end = fake_heap_start + envGetHeapOverrideSize();
+    g_nxinit.heap = envGetHeapOverrideSize();
+    g_nxinit.heap_base = (uintptr_t)fake_heap_start;
+    g_nxinit.heap_from_loader = 1;
+    return;
+  }
 
   u64 want = total > used ? total - used : 0;
   const u64 reserve = (u64)RT_GFX_RESERVE_MB << 20;
@@ -60,14 +79,9 @@ void __libnx_initheap(void) {
       diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_HeapAllocFailed));
   }
 
-  extern char *fake_heap_start;
-  extern char *fake_heap_end;
   fake_heap_start = (char *)addr;
   fake_heap_end = (char *)addr + size;
 
-  g_nxinit.total = total;
-  g_nxinit.used = used;
-  g_nxinit.heap_region = heap_region;
   g_nxinit.heap = size;
   g_nxinit.heap_base = (uintptr_t)addr;
 }

@@ -47,7 +47,7 @@
 #include "dcr_formats.h"
 #include "dcr_path.h" /* dcr_game_root */
 #include "error.h"
-#include "rt_boot.h" /* rt_boot_icon_nro */
+#include "rt_boot.h" /* rt_boot_icon_nro, rt_is_nro */
 #include "util.h"
 
 /* The port may leave the plan out (a port whose setup is all its own): the
@@ -824,6 +824,8 @@ int rt_setup_copy_from_nro(const char *romfs_name, const char *dst_rel, const ch
 
 /* ---------------------------------------------------- updates from the NRO */
 void dcr_setup_update_from_nro(void) {
+  if (rt_is_nro())
+    return; /* this program is the NRO: nothing installed to update */
   u64 tid = 0;
   if (R_FAILED(svcGetInfo(&tid, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0)) || !exefs_is_forwarder_tid(tid))
     return;
@@ -941,6 +943,8 @@ void dcr_setup_update_from_nro(void) {
  * Removing the override hands the icon back to the launcher, which writes
  * the override again when it is done. */
 int rt_setup_restart_into_launcher(const char *what) {
+  if (rt_is_nro())
+    return 0; /* no launcher: the NRO is the game */
   u64 tid = 0;
   if (R_FAILED(svcGetInfo(&tid, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0)) || !exefs_is_forwarder_tid(tid))
     return 0;

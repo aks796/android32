@@ -7,6 +7,7 @@
 typedef struct {
   u64 total, used, heap_region, heap;
   uintptr_t heap_base;
+  int heap_from_loader; /* an NRO: the heap the loader gave (OverrideHeap) */
   Result rc_sm, rc_applet, rc_hid, rc_time, rc_fs, rc_sdmc;
 } NxInitInfo;
 
