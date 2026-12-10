@@ -61,8 +61,8 @@ The NRO goes where the launcher NRO went: `sdmc:/switch/<game folder>/<TARGET>.n
 
 `rt_is_nro()` is 1. The runtime then:
 
-- uses the heap hbl32 gives it (about the same as the ExeFS's: Angry Birds
-  Space has 971 MB, 972 as an ExeFS);
+- uses the heap hbl32 gives it (about 963 MB for Angry Birds Space, 972 as
+  an ExeFS: hbl32's stack is 8 MiB larger);
 - does not check the icon (`rt_boot_check_title`), update itself from an
   NRO (`dcr_setup_update_from_nro`) or hand the icon back to a launcher
   (`rt_setup_restart_into_launcher` returns 0);
@@ -76,14 +76,19 @@ its pause button still works. The runtime sets `rt_exit_requested()`, and
 the port's loop must end on it, as a collection's game already does. A port
 whose loop never checks it (a Unity game running its own loop) needs that
 check before this works. `RT_HOLD_TO_CLOSE 0` in `port_config.h` turns the
-hold off.
+hold off: a port that already uses + and - together (Dead Space: its own
+settings) does that and offers its own way out with `rt_request_exit()`.
+
+The port's launcher does not run. Whatever it does beyond installing the
+program (asking which APK build to run, checking the game's files) the game
+program has to do itself.
 
 The NPDM is hbl32's. sphaira writes it when it starts the NRO or makes the
 forwarder, so the port's `PORT_NPDM_*` settings do not apply:
 
 | | ExeFS | NRO (hbl32) |
 | --- | --- | --- |
-| Main thread stack | `PORT_NPDM_MAIN_STACK` (8 MiB) | 8 MiB |
+| Main thread stack | `PORT_NPDM_MAIN_STACK` (8 MiB) | 16 MiB (hbl32 0.4.3) |
 | Handles | 1023 | 1023 |
 | Cores | 0-2 | sphaira's CPU Cores option (3 or 4) |
 | Address space | `PORT_NPDM_ADDRSPACE` | 32-bit; a forwarder can choose 32-bit (no alias) |
