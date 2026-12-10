@@ -5,7 +5,9 @@
  * milliseconds of CPU work, at the Switch's 1020 MHz where the phones and TV
  * boxes these games were built for run 2+ GHz. Horizon has a mode for exactly
  * this, the one retail games use behind their loading screens:
- * appletSetCpuBoostMode(FastLoad) -- CPU 1785 MHz, GPU down to its minimum.
+ * appletSetCpuBoostMode(FastLoad) -- CPU 1785 MHz, GPU down to its minimum
+ * (on a stock console: an overclocking tool may give boost mode its own
+ * clock -- HW 2026-11-19, 1963 MHz -- so the log says "boost mode").
  * The GPU half is why it cannot simply stay on: gameplay frames are drawn by
  * the GPU. So it is on only INSIDE a frame that has already taken 50 ms
  * (dcr_boost_poll: every vsync pulse, or the port's loop, or -- where the
@@ -363,7 +365,7 @@ void dcr_boost_launch_end(void) {
              (unsigned long long)(s_first_picture ? ms_since(s_first_picture) : 0));
   else
     snprintf(until, sizeof until, "the first picture");
-  debugPrintf("[boost] start-up: %llu ms at 1785 MHz, until %s; file reads %llu (%llu KB, %llu ms)%s\n",
+  debugPrintf("[boost] start-up: %llu ms in boost mode, until %s; file reads %llu (%llu KB, %llu ms)%s\n",
               (unsigned long long)ms_since(s_launch_start), until, (unsigned long long)io[0],
               (unsigned long long)(io[1] >> 10), (unsigned long long)(armTicksToNs(io[2]) / 1000000ull), extra);
 }
@@ -482,6 +484,6 @@ void dcr_boost_report(void) {
   char held[64] = "";
   if (s_hold_ms_total)
     snprintf(held, sizeof held, "; held on request %llu ms", (unsigned long long)s_hold_ms_total);
-  debugPrintf("[boost] so far: %llu long frames boosted (%llu ms at 1785 MHz)%s\n",
+  debugPrintf("[boost] so far: %llu long frames boosted (%llu ms in boost mode)%s\n",
               (unsigned long long)s_boosts, (unsigned long long)s_boost_ms_total, held);
 }
