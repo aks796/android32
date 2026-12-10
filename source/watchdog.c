@@ -42,6 +42,14 @@
  * Default 0x2B on the process's default core (-2): lab2, abs, pvz, sonic,
  * flappy, a8r. dcr: 0x1C (the highest its NPDM allows) on core 2, away from
  * core 0 where its helper threads start. */
+/* How often (s) the watchdog writes the log's RAM ring to the card while the
+ * game plays, when it holds new lines: what reaches the card before a whole
+ * console stops (a8r 1: an orange screen ended its log a few seconds early,
+ * HW 2026-11-19). The ring is written only when it holds new lines, which
+ * is rare in play. */
+#ifndef RT_LOG_FLUSH_SECONDS
+#define RT_LOG_FLUSH_SECONDS 5
+#endif
 #ifndef RT_WATCHDOG_PRIO
 #define RT_WATCHDOG_PRIO 0x2B
 #endif
@@ -331,7 +339,7 @@ static void watchdog(void *arg) {
     svcSleepThread(1000000000ll);
     /* not while the log lock is taken: a hang that holds it would hold this
      * thread too, before it could make the emergency report */
-    if (tick % 5 == 0 && !log_lock_word())
+    if (tick % RT_LOG_FLUSH_SECONDS == 0 && !log_lock_word())
       log_flush_ring();
     uint64_t f = dcr_boot_frames();
     uint64_t now = dcr_run_ns();
