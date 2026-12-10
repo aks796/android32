@@ -93,9 +93,13 @@
 #define RT_SCREEN_H 720
 #endif
 /* The renderer: 1 = mesa/nouveau (gl_mesa.c, portlibs32/), 0 = null GL
- * (gl_null.c). Set by runtime.mk. */
+ * (gl_null.c). DCR_GL_DKGL 1 = dkgl on deko3d (gl_dkgl.c, PORT_GL = dkgl).
+ * Set by runtime.mk. */
 #ifndef DCR_GL_MESA
 #define DCR_GL_MESA 0
+#endif
+#ifndef DCR_GL_DKGL
+#define DCR_GL_DKGL 0
 #endif
 
 #endif /* RT_SETTINGS_H */

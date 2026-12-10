@@ -22,7 +22,7 @@
 #include "rt_settings.h"
 #include "util.h"
 
-#if !DCR_GL_MESA
+#if !DCR_GL_MESA && !DCR_GL_DKGL
 
 typedef int32_t GLint;
 typedef uint32_t GLuint, GLenum;
@@ -396,4 +396,4 @@ uintptr_t dcr_gl_lookup(const char *name) {
   return 0;
 }
 
-#endif /* !DCR_GL_MESA */
+#endif /* !DCR_GL_MESA && !DCR_GL_DKGL */

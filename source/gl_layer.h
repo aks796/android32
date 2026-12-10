@@ -7,6 +7,8 @@
  *
  *   gl_mesa.c   Mesa's nouveau driver cross-built for AArch32 (mesa32,
  *               portlibs32/): the real renderer.
+ *   gl_dkgl.c   dkgl: GLES 3.x / EGL on deko3d (../dkgl32, PORT_GL = dkgl),
+ *               the lighter renderer.
  *   gl_null.c   a null driver: correct object/query semantics, no rendering.
  *               Lets the engine and the game's code boot and run their frame
  *               loop on an emulator without a GPU driver.

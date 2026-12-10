@@ -11,7 +11,8 @@
 # called (<port>/runtime/tools/docker_build.sh -> <port>). It is mounted at
 # /work. When <port>/runtime is a symlink (the runtime checked out elsewhere,
 # while developing), its real folder is mounted read-only at /work/runtime;
-# a git submodule is just part of /work. The same for a symlinked portlibs32.
+# a git submodule is just part of /work. The same for a symlinked portlibs32,
+# and for dkgl32 (PORT_GL = dkgl: ../libraries/dkgl32's prefix/).
 #
 # libnx itself comes from libnx32 (github.com/aks796/libnx32: the vita2hos
 # AArch32 libnx with the 32-bit ports' fixes: IPC data that depended on the
@@ -79,6 +80,9 @@ set -- -w /work \
 # does not have: its real folder is mounted where the link is.
 if [ -L "$HERE/portlibs32" ] && [ -d "$HERE/portlibs32/" ]; then
   set -- -v "$(cd -P "$HERE/portlibs32" && pwd):/work/portlibs32:ro" "$@"
+fi
+if [ -L "$HERE/dkgl32" ] && [ -d "$HERE/dkgl32/" ]; then
+  set -- -v "$(cd -P "$HERE/dkgl32" && pwd):/work/dkgl32:ro" "$@"
 fi
 if [ -L "$HERE/runtime" ]; then
   set -- -v "$RT_REAL:/work/runtime:ro" "$@"

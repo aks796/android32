@@ -151,7 +151,7 @@ int main(int argc, char *argv[]) {
   port_audio_selftest();
   dcr_pthread_selftest();
   dcr_io_selftest();
-#if DCR_GL_MESA
+#if DCR_GL_MESA || DCR_GL_DKGL
   if (dcr_is_emulator() || rt_config()->gl_selftest)
     dcr_gl_selftest(); /* always under an emulator; on hardware when asked */
 #endif
