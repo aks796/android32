@@ -296,4 +296,10 @@ void log_console_update(void) {
  * permissions. That refusal is the one signal available before anything else
  * runs, so it doubles as "which kernel am I on". */
 extern volatile uint32_t __dcr_reloc_path __attribute__((visibility("hidden")));
-int dcr_is_emulator(void) { return __dcr_reloc_path == 2; }
+/* Ryubing accepts the pseudo-handle as Mesosphere does, so it passes as
+ * hardware; a port's test aid can say otherwise before it loads its engine
+ * (dcr_set_emulator), for the emulator-only paths: code run in place from the
+ * staging buffer, the fixed-point VCVT stubs, no I-cache flips. */
+static volatile int g_emu_forced;
+void dcr_set_emulator(void) { g_emu_forced = 1; }
+int dcr_is_emulator(void) { return __dcr_reloc_path == 2 || g_emu_forced; }

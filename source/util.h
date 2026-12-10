@@ -43,5 +43,6 @@ void log_progress_set_renderer(rt_progress_fn fn); /* called outside the log loc
 
 /* 1 when the kernel refused the pseudo-handle at start-up (emulator). */
 int dcr_is_emulator(void);
+void dcr_set_emulator(void); /* a test aid: emulator paths from here on (util.c) */
 
 #endif /* DCR_UTIL_H */
