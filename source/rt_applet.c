@@ -83,15 +83,21 @@ void rt_applet_start(void) {
   g_hooked = 1;
 }
 
-/* A game started from a collection's icon (rt_boot.c): + and - held
- * together for a second end it the way HOME > Close does (the game saves),
- * and the runtime then restarts the icon into the collection's menu. Read
- * from a pad state of its own: the port's input is not touched. */
+/* + and - held together for a second end the game the way HOME > Close
+ * does (the game saves), where there is somewhere to go back to: a game
+ * started from a collection's icon (rt_boot.c), which the runtime then
+ * restarts into the collection's menu, and a 32-bit NRO (rt_is_nro), which
+ * returns to hbl32: sphaira when sphaira started it, HOME from a forwarder.
+ * A plain + stays the game's. RT_HOLD_TO_CLOSE 0 leaves it out of an NRO.
+ * Read from a pad state of its own: the port's input is not touched. */
+#ifndef RT_HOLD_TO_CLOSE
+#define RT_HOLD_TO_CLOSE 1
+#endif
 static void collection_back(void) {
   static PadState pad;
   static int ready;
   static u64 since;
-  if (g_exit || !rt_boot_in_collection())
+  if (g_exit || !(rt_boot_in_collection() || (RT_HOLD_TO_CLOSE && rt_is_nro())))
     return;
   if (!ready) {
     padInitializeAny(&pad);
@@ -107,7 +113,8 @@ static void collection_back(void) {
   if (!since) {
     since = now;
   } else if (armTicksToNs(now - since) >= 1000000000ull) {
-    debugPrintf("[applet] + and - held: closing, back to the collection's menu\n");
+    debugPrintf("[applet] + and - held: closing, back to %s\n",
+                rt_boot_in_collection() ? "the collection's menu" : "the loader");
     g_exit = 1;
   }
 }

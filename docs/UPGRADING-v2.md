@@ -69,6 +69,15 @@ The NRO goes where the launcher NRO went: `sdmc:/switch/<game folder>/<TARGET>.n
 - ends by returning to hbl32: back to sphaira when started from sphaira,
   back to HOME when started from a forwarder. HOME > Close works as before.
 
+**Leaving the game.** Homebrew is expected to have a way out. Holding **+
+and - together for a second** closes the game the way HOME > Close does:
+the game saves, then returns to hbl32. A plain + press stays the game's, so
+its pause button still works. The runtime sets `rt_exit_requested()`, and
+the port's loop must end on it, as a collection's game already does. A port
+whose loop never checks it (a Unity game running its own loop) needs that
+check before this works. `RT_HOLD_TO_CLOSE 0` in `port_config.h` turns the
+hold off.
+
 The NPDM is hbl32's. sphaira writes it when it starts the NRO or makes the
 forwarder, so the port's `PORT_NPDM_*` settings do not apply:
 
@@ -100,5 +109,6 @@ Put this in the port's README:
    the saves and `config.ini` stay where they are.
 3. Start it from sphaira's Homebrew list, or make an icon: sphaira >
    Homebrew > the game > Install Forwarder.
+4. Hold + and - for a second to close the game and go back to sphaira.
 
 It needs a sphaira that runs 32-bit NROs (hbl32).
