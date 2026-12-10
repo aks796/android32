@@ -216,7 +216,10 @@ void dcr_sched_init(void) {
   dcr_thread_get_cores(CUR_THREAD_HANDLE, &ideal, &mask_before);
 
   Result rp = svcSetThreadPriority(CUR_THREAD_HANDLE, DCR_GUEST_PRIO);
-  Result rm = dcr_thread_set_cores(CUR_THREAD_HANDLE, -3, DCR_GUEST_CORES);
+  /* The ideal core stays (-3) when it is one of the cores; under hbl32 it is
+   * "don't care" (-1, nx-hbloader's), which -3 cannot keep: the first core. */
+  const int keep = ideal >= 0 && ideal < 64 && ((DCR_GUEST_CORES >> ideal) & 1);
+  Result rm = dcr_thread_set_cores(CUR_THREAD_HANDLE, keep ? -3 : __builtin_ctzll(DCR_GUEST_CORES), DCR_GUEST_CORES);
 
   s32 prio_after = -1;
   svcGetThreadPriority(&prio_after, CUR_THREAD_HANDLE);
