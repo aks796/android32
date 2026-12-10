@@ -1,4 +1,4 @@
-/* dcr32.ld -- libnx32's switch32.ld with two changes for the DCR wrapper:
+/* dcr32.ld -- libnx32's switch32.ld with three changes for the DCR wrapper:
  *
  *  1. Page 0 of .text holds ONLY crt0 (.crt0, which must be first: the NSO
  *     entry is text offset 0) and crt0_reloc.c's __nx_dynamic (.crt0.dcr), then
@@ -8,6 +8,7 @@
  *     See crt0_reloc.c.
  *  2. ARM uses SHT_REL, not RELA: .rel.dyn is placed explicitly in rodata
  *     (upstream only lists .rela.*, leaving .rel.dyn to orphan placement).
+ *  3. __exidx_start/__exidx_end are set inside .ARM.exidx (see there).
  */
 OUTPUT_ARCH(arm)
 ENTRY(_start)
@@ -106,9 +107,15 @@ SECTIONS
 	.note.gnu.build-id : { *(.note.gnu.build-id) } :rodata
 
 	.ARM.extab : { *(.ARM.extab* .gnu.linkonce.armextab.*) } : rodata
-	PROVIDE_HIDDEN( __exidx_start = . );
-	.ARM.exidx : { *(.ARM.exidx* .gnu.linkonce.armexidx.*) } : rodata
-	PROVIDE_HIDDEN( __exidx_end = . );
+	/* The bounds inside the section, after its 4-byte alignment: set before it, __exidx_start took
+	 * the end of .ARM.extab, which can end on a halfword (Spectra 2026-12-07: 2 bytes before the
+	 * table), and every unwind-table lookup then read misaligned entries: no C++ exception could be
+	 * caught, and std::terminate's handler rethrew until the stack ran out. */
+	.ARM.exidx : {
+		PROVIDE_HIDDEN( __exidx_start = . );
+		*(.ARM.exidx* .gnu.linkonce.armexidx.*)
+		PROVIDE_HIDDEN( __exidx_end = . );
+	} : rodata
 
 	/* =========== RELRO section =========== */
 	. = ALIGN(0x1000);
