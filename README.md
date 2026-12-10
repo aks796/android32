@@ -45,8 +45,9 @@ Ports using it:
 * **Android NDK:** loopers, the window, asset and configuration shims, and
   OpenSL ES on audout for ports that need it.
 * **Graphics:** EGL and GLES on Mesa's nouveau driver (mesa32 or
-  mesa-switch32), or a null renderer. Frame captures, self-tests and a log of
-  the first GL errors are included.
+  mesa-switch32), on deko3d through dkgl (`PORT_GL = dkgl`), or a null
+  renderer. Frame captures, self-tests and a log of the first GL errors are
+  included. With SaltyNX, Status Monitor shows the FPS and resolution.
 * **The rest of a port's process:**
   * `main()` and setup: finds the player's APK by what is in it, unpacks the
     libraries once with a progress bar, and updates itself from a newer NRO;
@@ -57,8 +58,11 @@ Ports using it:
   * a crash handler that writes `crash.log`;
   * the log;
   * audio output and controller helpers.
-* **The launcher:** the 64-bit NRO that installs the 32-bit program for a
-  sphaira forwarder's icon.
+* **Two ways to ship:**
+  * a 32-bit NRO (`./build.sh nro`), which sphaira's hbl32 starts from its
+    Homebrew list or from a forwarder (v2);
+  * the 32-bit program as an ExeFS, with the 64-bit launcher NRO that
+    installs it on a sphaira forwarder's icon (`./build.sh`).
 
 ---
 
@@ -77,8 +81,10 @@ A port file with the same name as a runtime file replaces it. Weak functions
 named `port_*` let a port change one behaviour without copying a file.
 
 [docs/DESIGN.md](docs/DESIGN.md) explains how it fits together and
-[docs/MIGRATING.md](docs/MIGRATING.md) how a port moves onto it. The settings
-and callbacks of each part are in [docs/notes/](docs/notes).
+[docs/MIGRATING.md](docs/MIGRATING.md) how a port moves onto it.
+[docs/UPGRADING-v2.md](docs/UPGRADING-v2.md) covers v2: the NRO, dkgl and
+the rest. The settings and callbacks of each part are in
+[docs/notes/](docs/notes).
 
 ---
 
@@ -95,7 +101,9 @@ A port builds it, with:
   there and links it (`PORT_MESA` in `runtime.mk`).
   Mesa 26.2 needs the cache syscalls 0x5D-0x5F in the NPDM, and
   `npdm.json.in` allows them.
-* `devkitpro/devkita64` for the launcher
+* for `PORT_GL = dkgl`: dkgl32 (`../libraries/dkgl32`, not public yet)
+  linked as the port's `dkgl32/`
+* `devkitpro/devkita64` for the launcher (not needed for `nro`)
 
 `tools/check.sh` compiles every runtime file against a test port, to check a
 change without a port.
