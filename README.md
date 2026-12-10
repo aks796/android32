@@ -149,14 +149,35 @@ change without a port.
 
 ## Credits
 
-The `.so` loader derives from the Switch and Vita loader work of Andy Nguyen
-(TheOfficialFloW) and fgsfds, ported to 32-bit with reference to
-[vita2hos](https://github.com/xerpi/vita2hos) by xerpi. libnx is by the
-switchbrew authors. Graphics use Mesa: with libdrm_nouveau and devkitPro's
-Switch patches (mesa32), or with danfromtico's mesa-switch Horizon backend
-(mesa-switch32).
+**android32 is by [aks796](https://github.com/aks796)**, as are
+[libnx32](https://github.com/aks796/libnx32) (aks796's fork of vita2hos's
+32-bit libnx) and [mesa32](https://github.com/aks796/mesa32), the 32-bit
+Switch libraries the ports build with.
+
+It builds on the work of:
+
+* Andy Nguyen (TheOfficialFloW) and fgsfds: the Switch and Vita `.so`
+  loaders that its loader derives from;
+* xerpi: [vita2hos](https://github.com/xerpi/vita2hos), the reference for
+  the loader's 32-bit port, the AArch32 toolchain image and the libnx that
+  libnx32 started from;
+* the switchbrew authors: libnx;
+* Mesa, with libdrm_nouveau and devkitPro's Switch patches (mesa32), or
+  danfromtico's mesa-switch Horizon backend (mesa-switch32).
 
 The code was merged from seven ports' copies, each tested on hardware.
+
+### Crediting it in a port
+
+A port built on android32 names it and its author in its credits:
+
+```markdown
+* [android32](https://github.com/aks796/android32) and [libnx32](https://github.com/aks796/libnx32) by aks796
+```
+
+The credits above are for parts of android32: list them after it, not in its
+place. A port that copies the runtime keeps its `LICENSE` with the copy, as
+the MIT license asks.
 
 ## License
 
