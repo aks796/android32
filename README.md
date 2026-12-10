@@ -1,34 +1,77 @@
-# android32
+<p align="center">
+  <img src=".github/readme/banner.png" alt="android32, with the icons of the games ported on it">
+</p>
 
-**The shared runtime of the 32-bit Android game ports for Nintendo Switch**
+<p align="center">
+  <a href="https://github.com/aks796/android32/releases"><img src="https://img.shields.io/github/v/release/aks796/android32?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
+  <a href="#ports"><img src="https://img.shields.io/badge/ports-52-3ddc84" alt="52 ports"></a>
+  <a href="https://github.com/aks796/libnx32"><img src="https://img.shields.io/badge/needs-libnx32-6f42c1" alt="Needs libnx32"></a>
+  <a href="https://ko-fi.com/aks796"><img src="https://img.shields.io/badge/Ko--fi-aks796-FF5E5B?logo=kofi&logoColor=white" alt="Ko-fi"></a>
+</p>
 
-The ports run the 32-bit (armeabi / armeabi-v7a) Android builds of games on
-the Switch. They load the game's own native libraries and provide what those
-libraries expect from Android. This repository is the part every port has in
-common. Each port keeps only its game's code and adds this as `runtime/`.
+android32 is the shared runtime of the 32-bit Android game ports for the
+Nintendo Switch. The ports run the 32-bit (armeabi / armeabi-v7a) Android
+builds of games on the Switch: they load the game's own native libraries and
+provide what those libraries expect from Android. Each port keeps only its
+game's code and adds this repository as `runtime/`.
 
-Ports using it:
+## Ports
 
 | Port | Game |
 | --- | --- |
-| [dcr_sea_nx](https://github.com/aks796/dcr_sea_nx) | Disney Crossy Road |
-| [labyrinth2_nx](https://github.com/aks796/labyrinth2_nx) | Labyrinth 2 |
-| [pvz_touch_nx](https://github.com/aks796/pvz_touch_nx) | Plants vs. Zombies Touch |
-| [abspace_nx](https://github.com/aks796/abspace_nx) | Angry Birds Space |
-| [a8retry_nx](https://github.com/aks796/a8retry_nx) | Asphalt 8: Airborne Retry |
-| [flappybirdsfamily_nx](https://github.com/aks796/flappybirdsfamily_nx) | Flappy Birds Family |
-| [sonic_allstars_nx](https://github.com/aks796/sonic_allstars_nx) | Sonic & SEGA All-Stars Racing |
-| [ducktales_nx](https://github.com/Thorhax/Ducktales-NX) | DuckTales: Remastered |
-| [boz_nx](https://github.com/KawaiiBunga/BOZ-NX) | Call of Duty: Black Ops Zombies |
-| [dantheman_nx](https://github.com/hazevauks/dantheman_nx) | Dan the Man |
-| [spiderman_total_mayhem_nx](https://github.com/boraeskicioglu/spiderman_total_mayhem_nx) | Ultimate Spider-Man: Total Mayhem HD |
-| [smashhit_nx](https://github.com/hazevauks/smashhit_nx) | Smash Hit |
-| [deadspace_nx](https://github.com/hazevauks/deadspace_nx) | Dead Space: Sabotage |
-| [abstarwars2_nx](https://github.com/markaurel13/abstarwars2_nx) | Angry Birds Star Wars II |
+| [CardWars_nx](https://github.com/simplePsyduck/CardWars_nx) | Adventure Time: Card Wars |
+| [AmatuerSurgeon4_nx](https://github.com/simplePsyduck/AmatuerSurgeon4_nx) | Amateur Surgeon 4 |
 | [tasm2_nx](https://github.com/boraeskicioglu/tasm2_nx) | The Amazing Spider-Man 2 |
+| [abforever_nx](https://github.com/aks796/abforever_nx) | Angry Birds Forever |
+| [abrio_nx](https://github.com/aks796/abrio_nx) | Angry Birds Rio |
+| [abseasons_nx](https://github.com/aks796/abseasons_nx) | Angry Birds Seasons |
+| [abspace_nx](https://github.com/aks796/abspace_nx) | Angry Birds Space HD |
+| [abstarwars_nx](https://github.com/aks796/abstarwars_nx) | Angry Birds Star Wars |
+| [abstarwars2_nx](https://github.com/markaurel13/abstarwars2_nx) | Angry Birds Star Wars II |
+| [a5_nx](https://github.com/7UNC46/a5_nx) | Asphalt 5 HD |
+| [a6_nx](https://github.com/7UNC46/a6_nx) | Asphalt 6: Adrenaline |
+| [a7_nx](https://github.com/7UNC46/a7_nx) | Asphalt 7: Heat |
+| [a8retry_nx](https://github.com/aks796/a8retry_nx) | Asphalt 8: Airborne Retry |
+| [assassinscreed_nx](https://github.com/iqbalriz/assassinscreed_nx) | Assassin's Creed: Altair's Chronicles HD |
+| [bia2_nx](https://github.com/mzy1996/bia2_nx) | Brothers in Arms 2: Global Front HD |
+| [costumequest_nx](https://github.com/iqbalriz/costumequest_nx) | Costume Quest |
+| [dantheman_nx](https://github.com/hazevauks/dantheman_nx) | Dan the Man |
+| [tdkr_nx](https://github.com/lemasterxar5/tdkr_nx) | The Dark Knight Rises |
+| [deadspace_nx](https://github.com/hazevauks/deadspace_nx) | Dead Space: Sabotage |
+| [dcr_sea_nx](https://github.com/aks796/dcr_sea_nx) | Disney Crossy Road |
+| [Ducktales-NX](https://github.com/Thorhax/Ducktales-NX) | DuckTales: Remastered |
+| [dungeonhunter_nx](https://github.com/iqbalriz/dungeonhunter_nx) | Dungeon Hunter |
+| [dungeonhunter2_nx](https://github.com/iqbalriz/dungeonhunter2_nx) | Dungeon Hunter 2 |
+| [flappybirdsfamily_nx](https://github.com/aks796/flappybirdsfamily_nx) | Flappy Birds Family |
+| [gangstarmiami_nx](https://github.com/iqbalriz/gangstarmiami_nx) | Gangstar: Miami Vindication |
+| [gangstarwch_nx](https://github.com/iqbalriz/gangstarwch_nx) | Gangstar: West Coast Hustle |
+| [heroofsparta_nx](https://github.com/iqbalriz/heroofsparta_nx) | Hero of Sparta |
+| [avatar_nx](https://github.com/iqbalriz/avatar_nx) | James Cameron's Avatar |
+| [jet-set-radio-nx](https://github.com/lemasterxar5/jet-set-radio-nx) | Jet Set Radio |
+| [labyrinth2_nx](https://github.com/aks796/labyrinth2_nx) | Labyrinth 2 |
+| [mc2bp_nx](https://github.com/mzy1996/mc2bp_nx) | Modern Combat 2: Black Pegasus |
+| [mc3_nx](https://github.com/Kaays/mc3_nx) | Modern Combat 3: Fallen Nation |
+| [mc4_nx](https://github.com/Kaays/mc4_nx) | Modern Combat 4: Zero Hour |
+| [mcsandstorm_nx](https://github.com/iqbalriz/mcsandstorm_nx) | Modern Combat: Sandstorm |
+| [nova_nx](https://github.com/mzy1996/nova_nx) | N.O.V.A. - Near Orbit Vanguard Alliance |
+| [nova3-nx](https://github.com/markaurel13/nova3-nx) | N.O.V.A. 3: Near Orbit Vanguard Alliance |
+| [pivvot_nx](https://github.com/vipotaenko02/pivvot_nx) | Pivvot |
+| [pvz_touch_nx](https://github.com/aks796/pvz_touch_nx) | Plants vs. Zombies Touch |
+| [rainbowsix_shadow_vanguard_nx](https://github.com/mzy1996/rainbowsix_shadow_vanguard_nx) | Rainbow Six: Shadow Vanguard |
+| [fiestarun_nx](https://github.com/iqbalriz/fiestarun_nx) | Rayman: Fiesta Run |
+| [rayman_nx](https://github.com/iqbalriz/rayman_nx) | Rayman: Jungle Run |
+| [smashhit_nx](https://github.com/hazevauks/smashhit_nx) | Smash Hit |
+| [sonic_allstars_nx](https://github.com/aks796/sonic_allstars_nx) | Sonic & SEGA All-Stars Racing |
+| [SoulCalibur_nx](https://github.com/simplePsyduck/SoulCalibur_nx) | SoulCalibur |
 | [spacehulk-nx](https://github.com/liartes/spacehulk-nx) | Space Hulk |
-
----
+| [SSX-nx](https://github.com/maafeu/SSX-nx) | SSX |
+| [stevenrpg_nx](https://github.com/iqbalriz/stevenrpg_nx) | Steven Universe: Attack the Light |
+| [teenytitans_nx](https://github.com/iqbalriz/teenytitans_nx) | Teen Titans Go! |
+| [teenyfigure_nx](https://github.com/iqbalriz/teenyfigure_nx) | Teen Titans GO! Figure |
+| [TitanSouls-nx](https://github.com/siiiimooooon/TitanSouls-nx) | Titan Souls |
+| [hawx_nx](https://github.com/iqbalriz/hawx_nx) | Tom Clancy's H.A.W.X HD |
+| [spiderman_total_mayhem_nx](https://github.com/boraeskicioglu/spiderman_total_mayhem_nx) | Ultimate Spider-Man: Total Mayhem HD |
 
 ## What you get
 
@@ -64,8 +107,6 @@ Ports using it:
   * the 32-bit program as an ExeFS, with the 64-bit launcher NRO that
     installs it on a sphaira forwarder's icon (`./build.sh`).
 
----
-
 ## Using it in a port
 
 The port adds this repository at `runtime/` (a git submodule) and keeps:
@@ -85,8 +126,6 @@ named `port_*` let a port change one behaviour without copying a file.
 [docs/UPGRADING-v2.md](docs/UPGRADING-v2.md) covers v2: the NRO, dkgl and
 the rest. The settings and callbacks of each part are in
 [docs/notes/](docs/notes).
-
----
 
 ## Building
 
@@ -108,8 +147,6 @@ A port builds it, with:
 `tools/check.sh` compiles every runtime file against a test port, to check a
 change without a port.
 
----
-
 ## Credits
 
 The `.so` loader derives from the Switch and Vita loader work of Andy Nguyen
@@ -120,8 +157,6 @@ Switch patches (mesa32), or with danfromtico's mesa-switch Horizon backend
 (mesa-switch32).
 
 The code was merged from seven ports' copies, each tested on hardware.
-
----
 
 ## License
 
