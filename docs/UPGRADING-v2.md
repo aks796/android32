@@ -116,4 +116,5 @@ Put this in the port's README:
    Homebrew > the game > Install Forwarder.
 4. Hold + and - for a second to close the game and go back to sphaira.
 
-It needs a sphaira that runs 32-bit NROs (hbl32).
+It needs sphaira 1.1.3 or newer, opened from its own forwarder (not from the
+Album or hbmenu).
