@@ -140,8 +140,8 @@ A port builds it, with:
   there and links it (`PORT_MESA` in `runtime.mk`).
   Mesa 26.2 needs the cache syscalls 0x5D-0x5F in the NPDM, and
   `npdm.json.in` allows them.
-* for `PORT_GL = dkgl`: dkgl32 (`../libraries/dkgl32`, not public yet)
-  linked as the port's `dkgl32/`
+* for `PORT_GL = dkgl`: [dkgl32](https://github.com/aks796/dkgl32)
+  (experimental), unzipped or linked as the port's `dkgl32/`
 * `devkitpro/devkita64` for the launcher (not needed for `nro`)
 
 `tools/check.sh` compiles every runtime file against a test port, to check a

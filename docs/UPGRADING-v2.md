@@ -10,7 +10,7 @@ change to keep building.
 | | |
 | --- | --- |
 | `make nro` | The port as a 32-bit NRO (`<TARGET>.nro`). hbl32, the 32-bit homebrew loader in sphaira, starts it: from sphaira's Homebrew list, or from a forwarder sphaira makes. No launcher, no `exefs.nsp` override. |
-| `PORT_GL = dkgl` | A renderer on deko3d (`gl_dkgl.c`), next to Mesa. It needs dkgl32 (`../libraries/dkgl32`, not public yet). Mesa stays the default. |
+| `PORT_GL = dkgl` | A renderer on deko3d (`gl_dkgl.c`), next to Mesa. It needs [dkgl32](https://github.com/aks796/dkgl32), which is experimental. Mesa stays the default. |
 | SaltyNX | Status Monitor shows the port's FPS and resolution (`rt_saltynx.c`). Without SaltyNX it does nothing. `RT_SALTYNX 0` leaves it out. |
 | `dcr32.ld` | C++ exceptions are caught again: the unwind table's bounds are inside `.ARM.exidx`. Rebuild any port whose game uses C++ exceptions. |
 | Watchdog | `RT_LOG_FLUSH_SECONDS` (5): how often the log reaches the SD card during play. |
