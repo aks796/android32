@@ -107,14 +107,18 @@ Port code that did something only the ExeFS needs (Asphalt 8 Retry's
 
 Put this in the port's README:
 
-1. Delete the old icon (System Settings > Data Management > Manage Software)
-   and its folder in `sdmc:/atmosphere/contents/`. The game folder's
-   `title_id.txt` names it.
-2. Copy the new `<TARGET>.nro` over the old one in the game folder. The APK,
-   the saves and `config.ini` stay where they are.
+1. Delete the old version in sphaira: Homebrew > the game > Options > Delete,
+   and say yes to deleting its forwarder. That removes the old NRO, its
+   `exefs.nsp` and its icon. The APK, the saves and `config.ini` stay where
+   they are.
+2. Copy the new `<TARGET>.nro` into the game folder.
 3. Start it from sphaira's Homebrew list, or make an icon: sphaira >
    Homebrew > the game > Install Forwarder.
 4. Hold + and - for a second to close the game and go back to sphaira.
 
 It needs sphaira 1.1.3 or newer, opened from its own forwarder (not from the
 Album or hbmenu).
+
+If the new NRO was already copied over the old one, the old icon still starts
+the old version. Delete its `exefs.nsp` in sphaira under Homebrew Options >
+32-bit Programs, then install the forwarder again.
